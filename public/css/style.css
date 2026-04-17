@@ -1,0 +1,669 @@
+/* ┌─────────────────────────────────────────────────────┐
+   │  Cricket Trump Cards — Global Styles                │
+   └─────────────────────────────────────────────────────┘ */
+
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+/* ── Variables ────────────────────────────────────────── */
+:root {
+  --bg:          #050d1a;
+  --bg2:         #0d1f35;
+  --bg3:         #152d4a;
+  --glass:       rgba(255,255,255,0.05);
+  --glass-b:     rgba(255,255,255,0.10);
+  --green:       #00e676;
+  --green-dark:  #00c853;
+  --gold:        #ffd700;
+  --gold-light:  #ffe85c;
+  --red:         #ff5252;
+  --blue:        #448aff;
+  --purple:      #aa66ff;
+  --text:        #ffffff;
+  --text2:       #a0b4c8;
+  --text3:       #506070;
+  --border:      rgba(255,255,255,0.08);
+  --border2:     rgba(255,255,255,0.18);
+  --shadow:      0 8px 40px rgba(0,0,0,0.5);
+  --radius:      16px;
+  --radius-sm:   10px;
+  --tr:          0.25s ease;
+}
+
+/* ── Reset ────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+input, button { font-family: inherit; outline: none; border: none; }
+button { cursor: pointer; }
+
+/* ── Sections ─────────────────────────────────────────── */
+.section {
+  display: none;
+  min-height: 100vh;
+  animation: fadeIn 0.4s ease;
+}
+.section.active { display: flex; flex-direction: column; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════════════════════════════
+   LOBBY
+══════════════════════════════════════════════════════ */
+.lobby-bg {
+  position: fixed; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(0,200,83,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(255,215,0,0.06) 0%, transparent 50%),
+              linear-gradient(180deg, #050d1a 0%, #0d1f35 100%);
+  pointer-events: none;
+}
+
+.cricket-ball-anim {
+  position: absolute;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #cc2222, #880000);
+  top: -80px; right: -80px;
+  opacity: 0.07;
+  animation: floatBall 8s ease-in-out infinite;
+}
+@keyframes floatBall {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(30px) rotate(180deg); }
+}
+
+#section-lobby { justify-content: center; align-items: center; }
+#section-create, #section-join { justify-content: center; align-items: center; }
+
+.lobby-container {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 480px;
+  padding: 2rem 1.5rem;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 1.5rem;
+}
+
+/* Logo */
+.logo-area { text-align: center; }
+.logo-icon {
+  font-size: 4rem;
+  display: block;
+  animation: pulseLogo 2s ease-in-out infinite;
+}
+@keyframes pulseLogo {
+  0%,100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(0,230,118,0.3)); }
+  50%      { transform: scale(1.08); filter: drop-shadow(0 0 20px rgba(0,230,118,0.6)); }
+}
+
+.logo-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 3rem; font-weight: 700;
+  line-height: 1.1;
+  background: linear-gradient(135deg, #ffffff 30%, var(--green) 70%, var(--gold) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 0.05em;
+}
+.logo-title span { display: block; font-size: 2rem; }
+.logo-sub {
+  margin-top: 0.5rem;
+  color: var(--text2); font-size: 0.85rem; letter-spacing: 0.04em;
+}
+
+/* Glass Card */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 2rem;
+  width: 100%;
+}
+
+/* Inputs */
+.input-group { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem; }
+.input-group label { font-size: 0.8rem; color: var(--text2); letter-spacing: 0.06em; text-transform: uppercase; }
+.input-group input {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 1rem;
+  padding: 0.85rem 1rem;
+  transition: var(--tr);
+  width: 100%;
+}
+.input-group input:focus {
+  border-color: var(--green);
+  background: rgba(0,230,118,0.07);
+  box-shadow: 0 0 0 3px rgba(0,230,118,0.15);
+}
+.input-group input::placeholder { color: var(--text3); }
+
+/* Buttons */
+.lobby-actions { display: flex; gap: 1rem; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.85rem 1.5rem; border-radius: var(--radius-sm);
+  font-family: 'Rajdhani', sans-serif; font-size: 1.05rem; font-weight: 600;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  transition: all 0.2s ease; cursor: pointer; flex: 1;
+}
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--green-dark), #00796b);
+  color: #000; border: none;
+  box-shadow: 0 4px 20px rgba(0,200,83,0.35);
+}
+.btn-primary:hover { box-shadow: 0 6px 28px rgba(0,200,83,0.55); transform: translateY(-2px); }
+
+.btn-secondary {
+  background: linear-gradient(135deg, #1a3a6a, #223a7a);
+  color: #fff; border: 1px solid var(--border2);
+}
+.btn-secondary:hover { background: linear-gradient(135deg, #1e4580, #2a4a90); transform: translateY(-2px); }
+
+.btn-outline {
+  background: transparent; color: var(--green);
+  border: 1px solid var(--green); flex: none; width: 100%; margin-top: 0.75rem;
+}
+.btn-outline:hover { background: rgba(0,230,118,0.1); }
+
+.btn-ghost {
+  background: transparent; color: var(--text2);
+  border: 1px solid var(--border); font-size: 0.9rem; flex: none; padding: 0.6rem 1.2rem;
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+
+/* Section title */
+.section-title {
+  font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700;
+  text-align: center; color: var(--text);
+}
+
+/* Room code */
+.room-label { text-align: center; color: var(--text2); font-size: 0.85rem; margin-bottom: 0.75rem; letter-spacing: 0.04em; }
+
+.room-code-display {
+  text-align: center;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 3.5rem; font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(255,215,0,0.4);
+  margin: 0.5rem 0;
+}
+
+/* Waiting */
+.waiting-area {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 1rem; margin-top: 1.5rem; padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.waiting-spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.waiting-text { color: var(--text2); font-size: 0.9rem; }
+
+/* Error */
+.error-msg {
+  background: rgba(255,82,82,0.12);
+  border: 1px solid rgba(255,82,82,0.3);
+  border-radius: var(--radius-sm);
+  color: var(--red);
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+/* How to play */
+.how-to-play { text-align: center; color: var(--text3); font-size: 0.8rem; letter-spacing: 0.03em; }
+
+/* ══════════════════════════════════════════════════════
+   GAME BOARD
+══════════════════════════════════════════════════════ */
+#section-game { min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 1rem; }
+
+/* Score Bar */
+.score-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: rgba(0,0,0,0.4);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  position: sticky; top: 0; z-index: 100;
+}
+.score-item {
+  display: flex; flex-direction: column; align-items: center; gap: 0.1rem;
+  min-width: 90px;
+}
+.score-label {
+  font-size: 0.65rem; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--text2); font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100px;
+}
+.score-count {
+  font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700;
+  line-height: 1;
+}
+.score-sub { font-size: 0.6rem; color: var(--text3); text-transform: uppercase; }
+
+.score-you .score-count { color: var(--green); }
+.score-pool .score-count { color: var(--gold); }
+.score-opp .score-count { color: var(--red); }
+
+/* Status Bar */
+.status-bar {
+  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: rgba(0,0,0,0.3);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem; font-weight: 500;
+}
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green);
+  animation: pulseDot 1.5s ease-in-out infinite;
+}
+.status-dot.waiting { background: var(--gold); }
+.status-dot.inactive { background: var(--text3); animation: none; }
+@keyframes pulseDot {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.6); opacity: 0.5; }
+}
+
+/* Cards Area */
+.cards-area {
+  flex: 1;
+  display: flex; align-items: flex-start; justify-content: center;
+  gap: 1rem; padding: 1rem 0.75rem;
+  position: relative;
+}
+
+.card-wrapper { flex: 1; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.card-player-label {
+  font-family: 'Rajdhani', sans-serif; font-size: 0.8rem; font-weight: 600;
+  letter-spacing: 0.12em; color: var(--text2); text-transform: uppercase;
+}
+
+/* VS Divider */
+.vs-divider {
+  display: flex; align-items: flex-start; padding-top: 3rem;
+}
+.vs-text {
+  font-family: 'Rajdhani', sans-serif; font-size: 1.8rem; font-weight: 700;
+  color: var(--text3); letter-spacing: 0.05em;
+}
+
+/* ══════════════════════════════════════════════════════
+   CRICKET CARD
+══════════════════════════════════════════════════════ */
+.cricket-card {
+  width: 100%;
+  background: var(--glass);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+
+/* Card Header */
+.card-header {
+  display: flex; align-items: flex-end; gap: 0.5rem;
+  padding: 0.4rem 0.75rem 0.55rem;
+  background: var(--card-gradient, linear-gradient(135deg, #1a3a6a, #223a7a));
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  position: relative; min-height: 94px; overflow: visible;
+}
+
+/* Player Avatar */
+.card-avatar-wrapper {
+  width: 74px; height: 90px;
+  flex-shrink: 0;
+  display: flex; align-items: flex-end; justify-content: center;
+  margin-bottom: -4px;
+  filter: drop-shadow(0 6px 16px rgba(0,0,0,0.8));
+}
+.player-avatar {
+  width: 100%; height: 100%;
+  object-fit: contain; object-position: bottom;
+  animation: avatarFloat 3.2s ease-in-out infinite;
+  transition: transform 0.25s ease;
+}
+.cricket-card:hover .player-avatar {
+  animation-play-state: paused;
+  transform: scale(1.1) translateY(-5px);
+}
+@keyframes avatarFloat {
+  0%,100% { transform: translateY(0px)   rotate(-0.4deg); }
+  30%      { transform: translateY(-7px)  rotate(0.6deg);  }
+  70%      { transform: translateY(-3px)  rotate(-0.2deg); }
+}
+
+.card-info { flex: 1; display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.card-flag-name { display: flex; align-items: center; gap: 0.35rem; flex-wrap: nowrap; }
+.card-flag { font-size: 1.05rem; line-height: 1; flex-shrink: 0; }
+.card-name {
+  font-family: 'Rajdhani', sans-serif; font-size: 1.0rem; font-weight: 700;
+  line-height: 1.2; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card-meta { display: flex; gap: 0.35rem; margin-top: 0.15rem; align-items: center; flex-wrap: wrap; }
+.card-country { font-size: 0.68rem; color: rgba(255,255,255,0.7); }
+.card-role {
+  font-size: 0.62rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  padding: 0.12rem 0.45rem; border-radius: 20px;
+}
+.role-batsman     { background: rgba(0,230,118,0.2); color: #69f0ae; }
+.role-bowler      { background: rgba(255,82,82,0.2); color: #ff8a80; }
+.role-all-rounder { background: rgba(255,215,0,0.2); color: #ffd740; }
+.role-wk-batsman  { background: rgba(170,102,255,0.25); color: #ce93d8; }
+
+/* Country-specific header gradients */
+.country-india     { --card-gradient: linear-gradient(135deg, #7b2d00, #1a5c00); }
+.country-australia { --card-gradient: linear-gradient(135deg, #6b5900, #1a4a1a); }
+.country-england   { --card-gradient: linear-gradient(135deg, #7a0a1a, #010f40); }
+.country-pakistan  { --card-gradient: linear-gradient(135deg, #012a0e, #001508); }
+.country-westindies { --card-gradient: linear-gradient(135deg, #4a0820, #6b4a00); }
+.country-srilanka  { --card-gradient: linear-gradient(135deg, #4a0a1e, #5c4400); }
+.country-southafrica { --card-gradient: linear-gradient(135deg, #003d27, #4a3000); }
+.country-newzealand { --card-gradient: linear-gradient(135deg, #1a0010, #5c0010); }
+
+/* Card Stats */
+.stats-container {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0; padding: 0;
+}
+.stats-section {
+  padding: 0.5rem 0.5rem;
+  border-right: 1px solid var(--border);
+}
+.stats-section:last-child { border-right: none; }
+
+.section-header {
+  font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--text2);
+  padding: 0.35rem 0.25rem 0.5rem;
+  display: flex; align-items: center; gap: 0.3rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.2rem;
+}
+
+/* Stat Row */
+.stat-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.3rem 0.25rem;
+  border-radius: 6px;
+  transition: all 0.15s ease;
+  gap: 0.25rem;
+  cursor: default;
+}
+.stat-label {
+  font-size: 0.65rem; color: var(--text2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  flex: 1; line-height: 1.2;
+}
+.stat-value {
+  font-family: 'Rajdhani', sans-serif; font-size: 0.85rem; font-weight: 600;
+  color: var(--text); white-space: nowrap; text-align: right;
+  min-width: 32px;
+}
+.stat-value.na { color: var(--text3); font-size: 0.72rem; }
+
+/* Clickable stat (your turn) */
+.stat-row.clickable {
+  cursor: pointer;
+}
+.stat-row.clickable:hover {
+  background: rgba(0,230,118,0.12);
+  transform: translateX(2px);
+}
+.stat-row.clickable:hover .stat-label { color: var(--green); }
+.stat-row.clickable:hover .stat-value { color: var(--green); }
+.stat-row.clickable.na-stat { cursor: not-allowed; opacity: 0.4; }
+.stat-row.clickable.na-stat:hover { background: transparent; transform: none; }
+
+/* Highlighted stat (after pick) */
+.stat-row.highlighted {
+  background: rgba(255,215,0,0.15);
+  border: 1px solid rgba(255,215,0,0.4);
+}
+.stat-row.highlighted .stat-label,
+.stat-row.highlighted .stat-value { color: var(--gold); font-weight: 700; }
+
+.stat-row.winner-stat { background: rgba(0,230,118,0.2); border: 1px solid rgba(0,230,118,0.5); }
+.stat-row.winner-stat .stat-label,
+.stat-row.winner-stat .stat-value { color: var(--green); }
+
+.stat-row.loser-stat { background: rgba(255,82,82,0.1); border: 1px solid rgba(255,82,82,0.3); }
+.stat-row.loser-stat .stat-label,
+.stat-row.loser-stat .stat-value { color: var(--red); }
+
+/* Card face-down (opponent) */
+.card-flip-container {
+  width: 100%;
+  perspective: 1400px;
+}
+.card-flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 100%;
+}
+.card-flip-inner.flipped {
+  transform: rotateY(180deg);
+}
+.card-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  width: 100%;
+}
+.card-flip-front { position: relative; }
+.card-flip-back {
+  position: absolute; top: 0; left: 0; right: 0;
+  transform: rotateY(180deg);
+}
+
+.card-face-down {
+  background: linear-gradient(135deg, #0a4a1a, #1a6a3a, #0a4a1a);
+  border: 1px solid rgba(0,200,83,0.3);
+  border-radius: var(--radius);
+  min-height: 420px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 1rem; padding: 2rem;
+  position: relative; overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.card-face-down::before {
+  content: '';
+  position: absolute; inset: 8px;
+  border: 1px solid rgba(0,200,83,0.2);
+  border-radius: calc(var(--radius) - 4px);
+  pointer-events: none;
+}
+.card-back-logo { font-size: 3rem; opacity: 0.6; }
+.card-back-title {
+  font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700;
+  text-align: center; line-height: 1.3;
+  color: rgba(0,230,118,0.6); letter-spacing: 0.1em;
+}
+.card-back-pattern {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 20px,
+    rgba(0,200,83,0.03) 20px,
+    rgba(0,200,83,0.03) 40px
+  );
+}
+
+/* Card loading state */
+.card-loading {
+  padding: 3rem; text-align: center; color: var(--text3); font-size: 0.9rem;
+}
+
+/* ══════════════════════════════════════════════════════
+   ROUND RESULT
+══════════════════════════════════════════════════════ */
+.round-result-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.75);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+  animation: fadeIn 0.3s ease;
+}
+.round-result-card {
+  max-width: 420px; width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 1rem; padding: 2rem;
+  text-align: center;
+}
+.result-stat-info {
+  font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text2);
+}
+.result-comparison {
+  width: 100%;
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: 0.5rem;
+  padding: 1rem;
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border2);
+}
+.cmp-player {
+  display: flex; flex-direction: column; gap: 0.3rem;
+}
+.cmp-name { font-size: 0.7rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }
+.cmp-val {
+  font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700;
+  color: var(--text);
+}
+.cmp-val.win { color: var(--green); }
+.cmp-val.lose { color: var(--red); }
+.cmp-vs { font-family: 'Rajdhani', sans-serif; font-size: 1rem; color: var(--text3); font-weight: 600; }
+
+.result-banner {
+  font-family: 'Rajdhani', sans-serif; font-size: 2.2rem; font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.5rem 1.5rem; border-radius: 100px;
+}
+.result-banner.win  { color: var(--green); background: rgba(0,230,118,0.12); border: 2px solid var(--green); }
+.result-banner.lose { color: var(--red);   background: rgba(255,82,82,0.12);  border: 2px solid var(--red); }
+.result-banner.tie  { color: var(--gold);  background: rgba(255,215,0,0.12);  border: 2px solid var(--gold); }
+
+.result-detail { font-size: 0.85rem; color: var(--text2); }
+
+.btn-next { width: 100%; flex: none; margin-top: 0.5rem; }
+
+/* ══════════════════════════════════════════════════════
+   GAME OVER
+══════════════════════════════════════════════════════ */
+#section-gameover {
+  justify-content: center; align-items: center;
+  background: radial-gradient(ellipse at center, rgba(255,215,0,0.1) 0%, transparent 70%), var(--bg);
+}
+.gameover-container {
+  text-align: center; padding: 2rem;
+  display: flex; flex-direction: column; align-items: center; gap: 1rem;
+}
+.gameover-trophy {
+  font-size: 6rem;
+  animation: trophyBounce 0.8s ease infinite alternate;
+}
+@keyframes trophyBounce {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(-16px) scale(1.05); filter: drop-shadow(0 0 20px rgba(255,215,0,0.6)); }
+}
+.gameover-title {
+  font-family: 'Rajdhani', sans-serif; font-size: 3.5rem; font-weight: 700;
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.gameover-sub { font-size: 1rem; color: var(--text2); }
+
+/* ══════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════ */
+.toast {
+  position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+  background: rgba(20,35,55,0.95); border: 1px solid var(--border2);
+  color: var(--text); padding: 0.85rem 1.5rem; border-radius: 100px;
+  font-size: 0.9rem; z-index: 500; white-space: nowrap;
+  box-shadow: var(--shadow); animation: toastIn 0.3s ease;
+}
+@keyframes toastIn {
+  from { opacity: 0; bottom: 1rem; }
+  to   { opacity: 1; bottom: 1.5rem; }
+}
+
+/* ══════════════════════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════════════════════ */
+@keyframes winPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(0,230,118,0.4); }
+  50%      { box-shadow: 0 0 0 12px rgba(0,230,118,0); }
+}
+.card-win-glow { animation: winPulse 0.8s ease 2; }
+
+@keyframes cardDeal {
+  from { opacity: 0; transform: translateY(-30px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.card-deal { animation: cardDeal 0.4s ease; }
+
+/* ══════════════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .cards-area {
+    flex-direction: column; align-items: center;
+    padding: 0.75rem;
+  }
+  .card-wrapper { max-width: 100%; width: 100%; }
+  .vs-divider { padding-top: 0; }
+  .vs-text { font-size: 1.2rem; }
+  .score-bar { padding: 0.6rem 0.75rem; }
+  .score-count { font-size: 1.5rem; }
+  .score-label { font-size: 0.6rem; max-width: 80px; }
+  .lobby-actions { flex-direction: column; }
+  .logo-title { font-size: 2.2rem; }
+  .logo-title span { font-size: 1.6rem; }
+  .card-name { font-size: 0.95rem; }
+  .stat-label { font-size: 0.6rem; }
+  .stat-value { font-size: 0.78rem; }
+}
+
+@media (max-width: 480px) {
+  .stats-container {
+    grid-template-columns: 1fr;
+  }
+  .stats-section { border-right: none; border-bottom: 1px solid var(--border); }
+  .stats-section:last-child { border-bottom: none; }
+}
+
+/* Pool indicator animation */
+.pool-pulse { animation: poolGlow 0.6s ease 3; }
+@keyframes poolGlow {
+  0%,100% { color: var(--gold); }
+  50%      { color: #fff; transform: scale(1.2); }
+}

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cricket Trump Cards — Multiplayer</title>
+  <meta name="description" content="Play Cricket Trump Cards online with friends. 102 legendary cricketers, real ODI stats, real-time multiplayer." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════ -->
+  <!--  SECTION 1 — LOBBY                    -->
+  <!-- ══════════════════════════════════════ -->
+  <section id="section-lobby" class="section active">
+    <div class="lobby-bg">
+      <div class="cricket-ball-anim"></div>
+    </div>
+    <div class="lobby-container">
+      <div class="logo-area">
+        <div class="logo-icon">🏏</div>
+        <h1 class="logo-title">CRICKET<br/><span>TRUMP CARDS</span></h1>
+        <p class="logo-sub">102 Legends · Real ODI Stats · Multiplayer</p>
+      </div>
+
+      <div class="lobby-card glass">
+        <div class="input-group">
+          <label for="playerNameInput">Your Name</label>
+          <input type="text" id="playerNameInput" placeholder="Enter your name..." maxlength="20" autocomplete="off" />
+        </div>
+        <div class="lobby-actions">
+          <button class="btn btn-primary" id="btnCreate" onclick="showCreateSection()">
+            <span>🏠</span> Create Room
+          </button>
+          <button class="btn btn-secondary" id="btnJoin" onclick="showJoinSection()">
+            <span>🔗</span> Join Room
+          </button>
+        </div>
+      </div>
+
+      <div class="how-to-play">
+        <p>Pick a stat · Highest value wins · Collect all 102 cards!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════ -->
+  <!--  SECTION 2 — CREATE ROOM              -->
+  <!-- ══════════════════════════════════════ -->
+  <section id="section-create" class="section">
+    <div class="lobby-container">
+      <h2 class="section-title">Room Created! 🎉</h2>
+
+      <div class="lobby-card glass">
+        <p class="room-label">Share this code with your friend</p>
+        <div class="room-code-display" id="roomCodeDisplay">------</div>
+        <button class="btn btn-outline" onclick="copyRoomCode()">📋 Copy Code</button>
+
+        <div class="waiting-area">
+          <div class="waiting-spinner"></div>
+          <p class="waiting-text">Waiting for opponent to join...</p>
+        </div>
+      </div>
+
+      <button class="btn btn-ghost" onclick="goBack()">← Back</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════ -->
+  <!--  SECTION 3 — JOIN ROOM                -->
+  <!-- ══════════════════════════════════════ -->
+  <section id="section-join" class="section">
+    <div class="lobby-container">
+      <h2 class="section-title">Join a Room 🔗</h2>
+
+      <div class="lobby-card glass">
+        <div class="input-group">
+          <label for="roomCodeInput">Room Code</label>
+          <input type="text" id="roomCodeInput" placeholder="e.g. CK7842" maxlength="6"
+            style="text-transform:uppercase; letter-spacing:0.2em; text-align:center; font-size:1.5rem;" autocomplete="off" />
+        </div>
+        <div id="joinError" class="error-msg" style="display:none;"></div>
+        <button class="btn btn-primary" onclick="joinRoom()">Join Game →</button>
+      </div>
+
+      <button class="btn btn-ghost" onclick="goBack()">← Back</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════ -->
+  <!--  SECTION 4 — GAME BOARD               -->
+  <!-- ══════════════════════════════════════ -->
+  <section id="section-game" class="section">
+
+    <!-- Score Bar -->
+    <div class="score-bar">
+      <div class="score-item score-you">
+        <div class="score-label" id="myNameLabel">You</div>
+        <div class="score-count" id="yourCardCount">51</div>
+        <div class="score-sub">cards</div>
+      </div>
+      <div class="score-item score-pool">
+        <div class="score-label">POOL</div>
+        <div class="score-count" id="poolCount">0</div>
+        <div class="score-sub">cards</div>
+      </div>
+      <div class="score-item score-opp">
+        <div class="score-label" id="oppNameLabel">Opponent</div>
+        <div class="score-count" id="oppCardCount">51</div>
+        <div class="score-sub">cards</div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar" id="statusBar">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Loading game...</span>
+    </div>
+
+    <!-- Cards Area -->
+    <div class="cards-area">
+
+      <!-- YOUR CARD -->
+      <div class="card-wrapper">
+        <div class="card-player-label" id="yourLabel">YOU</div>
+        <div class="cricket-card" id="yourCard">
+          <div class="card-loading">Loading...</div>
+        </div>
+      </div>
+
+      <!-- VS Divider -->
+      <div class="vs-divider">
+        <div class="vs-text">VS</div>
+      </div>
+
+      <!-- OPPONENT CARD -->
+      <div class="card-wrapper">
+        <div class="card-player-label" id="oppLabel">OPPONENT</div>
+        <div class="card-flip-container" id="oppCardFlip">
+          <div class="card-flip-inner" id="oppCardInner">
+            <!-- Front: Stats (revealed after pick) -->
+            <div class="card-flip-face card-flip-front cricket-card" id="oppCard">
+              <div class="card-loading">Waiting...</div>
+            </div>
+            <!-- Back: Face-down design -->
+            <div class="card-flip-face card-flip-back card-face-down">
+              <div class="card-back-logo">🏏</div>
+              <div class="card-back-title">CRICKET<br/>TRUMP<br/>CARDS</div>
+              <div class="card-back-pattern"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Round Result Modal -->
+    <div class="round-result-overlay" id="roundResult" style="display:none;">
+      <div class="round-result-card glass">
+        <div class="result-stat-info" id="resultStatInfo"></div>
+        <div class="result-comparison" id="resultComparison"></div>
+        <div class="result-banner" id="resultBanner"></div>
+        <div class="result-detail" id="resultDetail"></div>
+        <button class="btn btn-primary btn-next" id="btnNext" onclick="nextRound()">NEXT ROUND →</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════ -->
+  <!--  SECTION 5 — GAME OVER                -->
+  <!-- ══════════════════════════════════════ -->
+  <section id="section-gameover" class="section">
+    <div class="gameover-container">
+      <div class="gameover-trophy" id="gameoverTrophy">🏆</div>
+      <h2 class="gameover-title" id="gameoverTitle">YOU WIN!</h2>
+      <p class="gameover-sub" id="gameoverSub">You collected all 102 cards!</p>
+      <button class="btn btn-primary" onclick="playAgain()">Play Again</button>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════ -->
+  <!--  DISCONNECT TOAST                     -->
+  <!-- ══════════════════════════════════════ -->
+  <div class="toast" id="toast" style="display:none;"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
