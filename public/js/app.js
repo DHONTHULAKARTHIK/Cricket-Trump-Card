@@ -15,8 +15,40 @@ const state = {
   oppCardCount: 0,
   poolCount: 0,
   waitingForNext: false,
-  pendingNextCard: null
+  pendingNextCard: null,
+  selectedMode: 'classic',
+  timerLimit: 30,
+  totalCards: 300,
+  modeName: 'Classic'
 };
+
+// ── Timer State ───────────────────────────────────────────────────────────────
+let turnTimerInterval;
+let timeLeft = 30;
+
+function restartClientTimer() {
+  clearInterval(turnTimerInterval);
+  timeLeft = state.timerLimit;
+  const timerEl = document.getElementById('timerText');
+  if (timerEl) {
+    timerEl.style.display = 'inline-block';
+    timerEl.textContent = `⏱️ ${timeLeft}s`;
+    timerEl.style.color = 'inherit';
+  }
+  
+  turnTimerInterval = setInterval(() => {
+    timeLeft--;
+    if (timerEl) {
+      if (timeLeft >= 0) timerEl.textContent = `⏱️ ${timeLeft}s`;
+      if (timeLeft <= 5) timerEl.style.color = '#ff5252';
+    }
+    if (timeLeft <= 0) {
+      clearInterval(turnTimerInterval);
+      if (timerEl) timerEl.style.display = 'none';
+    }
+  }, 1000);
+}
+
 
 // ── Country class map ─────────────────────────────────────────────────────────
 const COUNTRY_CLASS = {
@@ -39,8 +71,6 @@ const BATTING_STATS = [
   { key: 'strikeRate',  label: 'Strike Rate' },
   { key: 'notOuts',     label: 'Not Outs' },
   { key: 'highestScore',label: 'Highest Score' },
-  { key: 'fours',       label: 'Fours (4s)' },
-  { key: 'sixes',       label: 'Sixes (6s)' },
   { key: 'fifties',     label: 'Half Centuries' },
   { key: 'hundreds',    label: 'Centuries' }
 ];
@@ -51,7 +81,7 @@ const BOWLING_STATS = [
   { key: 'wickets',     label: 'Wickets' },
   { key: 'bestBowling', label: 'Best Bowling' },
   { key: 'average',     label: 'Bowl Avg ↓' },
-  { key: 'strikeRate',  label: 'Bowl SR ↓' },
+  { key: 'economy',     label: 'Economy ↓' },
   { key: 'catches',     label: 'Catches Taken' }
 ];
 
@@ -72,11 +102,21 @@ function getPlayerName() {
   return name;
 }
 
-function showCreateSection() {
+// ── Mode Picking ─────────────────────────────────────────────────────────────
+document.querySelectorAll('.mode-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    state.selectedMode = card.dataset.mode;
+  });
+});
+
+function createRoom() {
   const name = getPlayerName();
   if (!name) return;
   state.playerName = name;
-  socket.emit('create-room', { playerName: name });
+  console.log('Emitting create-room with mode:', state.selectedMode);
+  socket.emit('create-room', { playerName: name, mode: state.selectedMode });
 }
 
 function showJoinSection() {
@@ -88,10 +128,19 @@ function showJoinSection() {
 }
 
 function joinRoom() {
+  const name = getPlayerName();
+  if (!name) return;
   const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
-  if (code.length < 4) { showJoinError('Please enter a valid room code.'); return; }
-  document.getElementById('joinError').style.display = 'none';
-  socket.emit('join-room', { code, playerName: state.playerName });
+  if (!code) { showToast('Please enter a room code!'); return; }
+  
+  state.playerName = name;
+  socket.emit('join-room', { code, playerName: name });
+}
+
+function quitGame() {
+  if (!confirm('Are you sure you want to quit the match? This will end the game for both players.')) return;
+  socket.emit('quit-game');
+  location.reload(); // Hard reset for the player who quits
 }
 
 function copyRoomCode() {
@@ -130,8 +179,16 @@ socket.on('game-start', (data) => {
   state.oppCardCount   = data.opponentCardCount;
   state.poolCount      = 0;
   state.isMyTurn       = data.isYourTurn;
+  state.timerLimit     = data.timerLimit || 30;
+  state.totalCards     = data.totalCards || 300;
+  state.modeName       = data.modeName || 'Classic';
 
   // Update labels
+  const modeBadge = document.getElementById('modeBadge');
+  if (modeBadge) {
+    modeBadge.textContent = state.modeName;
+    modeBadge.style.display = 'inline-block';
+  }
   document.getElementById('myNameLabel').textContent  = data.yourName || 'YOU';
   document.getElementById('oppNameLabel').textContent = data.opponentName || 'OPP';
   document.getElementById('yourLabel').textContent    = data.yourName || 'YOU';
@@ -145,6 +202,7 @@ socket.on('game-start', (data) => {
   renderYourCard(state.myTopCard, state.isMyTurn);
   showOppCardBack();
   updateStatus();
+  restartClientTimer();
 });
 
 // ── Socket: Round Result ──────────────────────────────────────────────────────
@@ -159,6 +217,7 @@ socket.on('round-result', (data) => {
 
   updateScores();
   showRoundResult(data);
+  restartClientTimer();
 });
 
 // ── Socket: Opponent disconnected ─────────────────────────────────────────────
@@ -167,8 +226,60 @@ socket.on('opponent-disconnected', ({ playerName }) => {
   setTimeout(() => showSection('section-lobby'), 3000);
 });
 
+socket.on('opponent-quitted', ({ playerName }) => {
+  showToast(`🚩 ${playerName} left the game! Match ended.`);
+  setTimeout(() => {
+    location.reload(); // Hard reset for the opponent
+  }, 3000);
+});
+
 socket.on('not-your-turn', () => {
   showToast("It's not your turn!");
+});
+
+// ── Socket: Turn Timeout ──────────────────────────────────────────────────────
+socket.on('turn-timeout', ({ newTurnId, timedOutPlayerId, timeouts }) => {
+  state.isMyTurn = (state.myId === newTurnId);
+  showToast(state.isMyTurn ? "Opponent timed out! Your turn! ⏱️" : "You timed out! Turn lost! ⏱️");
+  
+  if (timedOutPlayerId) {
+    if (timedOutPlayerId === state.myId) {
+       const el = document.getElementById('myMissesLabel');
+       if (el) { el.style.display = 'block'; el.textContent = `Misses: ${timeouts}`; }
+    } else {
+       const el = document.getElementById('oppMissesLabel');
+       if (el) { el.style.display = 'block'; el.textContent = `Misses: ${timeouts}`; }
+    }
+  }
+  
+  if (state.waitingForNext) {
+    // If user got stuck on the round result modal, force it to hide and move forward
+    nextRound();
+  }
+  
+  restartClientTimer();
+  updateStatus();
+  renderYourCard(state.myTopCard, state.isMyTurn);
+});
+
+// ── Socket: Game Over Timeout (3 misses) ────────────────────────────────────────
+socket.on('game-over-timeout', (data) => {
+  state.isMyTurn = false;
+  clearInterval(turnTimerInterval);
+  const timerEl = document.getElementById('timerText');
+  if (timerEl) timerEl.style.display = 'none';
+  
+  document.getElementById('roundResult').style.display = 'none';
+  
+  const youWon = data.winnerId === state.myId;
+  showGameOver({
+    youWon: youWon,
+    winnerName: data.winnerName,
+    isDraw: false,
+    reason: youWon 
+      ? `${data.loserName} missed 3 turns and forfeited!` 
+      : "You missed 3 turns and were disqualified!"
+  });
 });
 
 // ── Stat Picking ──────────────────────────────────────────────────────────────
@@ -179,6 +290,9 @@ function pickStat(category, key) {
   state.isMyTurn = false;
   setStatus('⏳ Comparing...', 'inactive');
   document.querySelectorAll('.stat-row.clickable').forEach(r => r.classList.remove('clickable'));
+  clearInterval(turnTimerInterval);
+  const timerEl = document.getElementById('timerText');
+  if (timerEl) timerEl.style.display = 'none';
 }
 
 // ── Render: Your Card ─────────────────────────────────────────────────────────
@@ -286,7 +400,7 @@ function formatVal(raw, key, category) {
   }
 
   if (typeof raw === 'number') {
-    if (key === 'average' || key === 'strikeRate') {
+    if (key === 'average' || key === 'economy') {
       return raw.toFixed(2);
     }
     if (raw >= 1000) return raw.toLocaleString();
@@ -326,12 +440,12 @@ function showRoundResult(data) {
 
   document.getElementById('resultComparison').innerHTML = `
     <div class="cmp-player">
-      <div class="cmp-name">You</div>
+      <div class="cmp-name">${yourCard.name}</div>
       <div class="cmp-val ${myClass}">${myValStr}</div>
     </div>
     <div class="cmp-vs">VS</div>
     <div class="cmp-player">
-      <div class="cmp-name">${state.opponentName}</div>
+      <div class="cmp-name">${opponentCard.name}</div>
       <div class="cmp-val ${oppClass}">${oppValStr}</div>
     </div>`;
 
@@ -423,22 +537,30 @@ function showGameOver(data) {
     title.style.background = 'linear-gradient(135deg, #ffd700, #ffe85c)';
     title.style['-webkit-background-clip'] = 'text';
     title.style['-webkit-text-fill-color'] = 'transparent';
-    sub.textContent = 'Congratulations! You collected all 102 cards! 🎉';
+    sub.textContent = data.reason || `Congratulations! You collected all ${state.totalCards} cards! 🎉`;
   } else {
     trophy.textContent = '😔';
     title.textContent  = 'YOU LOSE!';
     title.style.background = 'linear-gradient(135deg, #ff5252, #ff8a80)';
     title.style['-webkit-background-clip'] = 'text';
     title.style['-webkit-text-fill-color'] = 'transparent';
-    sub.textContent = `${data.winnerName} collected all 102 cards. Better luck next time!`;
+    sub.textContent = data.reason || `${data.winnerName} collected all ${state.totalCards} cards. Better luck next time!`;
   }
-  setTimeout(() => showSection('section-gameover'), 800);
+  
+  setTimeout(() => {
+    document.getElementById('gameoverOverlay').style.display = 'flex';
+  }, 800);
 }
 
-function playAgain() {
-  state.myTopCard = null;
-  state.nextCard = null;
+function goHome() {
+  document.getElementById('gameoverOverlay').style.display = 'none';
+  // Transition back to lobby safely
   showSection('section-lobby');
+  
+  // Reload page to start with a completely fresh state
+  setTimeout(() => {
+    location.reload();
+  }, 100);
 }
 
 // ── UI Helpers ────────────────────────────────────────────────────────────────
@@ -497,7 +619,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const nameInput = document.getElementById('playerNameInput');
   if (nameInput) {
     nameInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') showCreateSection();
+      if (e.key === 'Enter') createRoom();
     });
     nameInput.focus();
   }

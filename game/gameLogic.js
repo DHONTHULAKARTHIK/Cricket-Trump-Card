@@ -11,20 +11,23 @@ function shuffle(array) {
   return arr;
 }
 
-function createGame(players) {
+function createGame(players, deckSizeEach = 50) {
   const shuffled = shuffle(cricketers);
-  const half = Math.floor(shuffled.length / 2); // 51 each
+  
+  // Distribute based on deckSizeEach
+  const p1Cards = shuffled.slice(0, deckSizeEach);
+  const p2Cards = shuffled.slice(deckSizeEach, deckSizeEach * 2);
 
   return {
     player1: {
       id: players[0].id,
       name: players[0].name,
-      cards: shuffled.slice(0, half)
+      cards: p1Cards
     },
     player2: {
       id: players[1].id,
       name: players[1].name,
-      cards: shuffled.slice(half)
+      cards: p2Cards
     }
   };
 }
@@ -58,8 +61,8 @@ function compareStats(card1, card2, category, statKey) {
     return 'tie';
   }
 
-  // Lower is better: bowling average & bowling SR
-  if (category === 'bowling' && (statKey === 'average' || statKey === 'strikeRate')) {
+  // Lower is better: bowling average & bowling economy
+  if (category === 'bowling' && (statKey === 'average' || statKey === 'economy')) {
     if (val1 < val2) return 'player1';
     if (val1 > val2) return 'player2';
     return 'tie';

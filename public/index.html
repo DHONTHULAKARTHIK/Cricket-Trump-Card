@@ -22,7 +22,7 @@
       <div class="logo-area">
         <div class="logo-icon">🏏</div>
         <h1 class="logo-title">CRICKET<br/><span>TRUMP CARDS</span></h1>
-        <p class="logo-sub">102 Legends · Real ODI Stats · Multiplayer</p>
+        <p class="logo-sub">300+ Legends · Real ODI Stats · Multiplayer</p>
       </div>
 
       <div class="lobby-card glass">
@@ -30,8 +30,30 @@
           <label for="playerNameInput">Your Name</label>
           <input type="text" id="playerNameInput" placeholder="Enter your name..." maxlength="20" autocomplete="off" />
         </div>
+        <div class="input-group">
+          <label>Select Game Mode</label>
+          <div class="mode-grid">
+            <div class="mode-card active" data-mode="classic">
+              <div class="mode-name">Classic</div>
+              <div class="mode-details">50 Cards · 30s</div>
+            </div>
+            <div class="mode-card" data-mode="blitz">
+              <div class="mode-name">Blitz</div>
+              <div class="mode-details">25 Cards · 15s</div>
+            </div>
+            <div class="mode-card" data-mode="pro">
+              <div class="mode-name">Pro</div>
+              <div class="mode-details">40 Cards · 25s</div>
+            </div>
+            <div class="mode-card" data-mode="quickmatch">
+              <div class="mode-name">Quick</div>
+              <div class="mode-details">30 Cards · 25s</div>
+            </div>
+          </div>
+        </div>
+
         <div class="lobby-actions">
-          <button class="btn btn-primary" id="btnCreate" onclick="showCreateSection()">
+          <button class="btn btn-primary" id="btnCreate" onclick="createRoom()">
             <span>🏠</span> Create Room
           </button>
           <button class="btn btn-secondary" id="btnJoin" onclick="showJoinSection()">
@@ -41,7 +63,7 @@
       </div>
 
       <div class="how-to-play">
-        <p>Pick a stat · Highest value wins · Collect all 102 cards!</p>
+        <p>Pick a stat · Highest value wins · Collect all 300+ cards!</p>
       </div>
     </div>
   </section>
@@ -96,6 +118,11 @@
 
     <!-- Score Bar -->
     <div class="score-bar">
+      <!-- Quit Button -->
+      <button class="btn-quit" title="Quit match" onclick="quitGame()">
+        <span class="icon">✕</span> QUIT
+      </button>
+
       <div class="score-item score-you">
         <div class="score-label" id="myNameLabel">You</div>
         <div class="score-count" id="yourCardCount">51</div>
